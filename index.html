@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kira Sözleşmesi Yenileme Karşılaştırıcısı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+    <div class="max-w-4xl mx-auto p-6">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-slate-900 mb-2">Kira Sözleşmesi Yenileme Karşılaştırıcısı</h1>
+            <p class="text-slate-600">Mevcut evinizde kalmanın maliyeti ile taşınmanın gizli masraflarını karşılaştırın.</p>
+        </header>
+
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <!-- Mevcut Durum -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-xl font-semibold mb-4 text-blue-600">Mevcut Ev / Yenileme</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Yeni Önerilen Aylık Kira (TL)</label>
+                        <input type="number" id="currentNewRent" value="15000" class="w-full p-2 border rounded">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Taşınma / Komisyon Masrafı</label>
+                        <input type="number" id="currentMovingCost" value="0" class="w-full p-2 border rounded bg-slate-100" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yeni Ev Alternatifi -->
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <h2 class="text-xl font-semibold mb-4 text-emerald-600">Yeni Ev / Taşınma</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Yeni Ev Aylık Kira (TL)</label>
+                        <input type="number" id="newRent" value="13000" class="w-full p-2 border rounded">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Nakliye, Depozito ve Komisyon (TL)</label>
+                        <input type="number" id="newMovingCost" value="35000" class="w-full p-2 border rounded">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ortak Parametreler -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
+            <label class="block text-sm font-medium mb-1">Planlanan Süre (Ay)</label>
+            <input type="number" id="months" value="12" class="w-full md:w-1/2 p-2 border rounded">
+        </div>
+
+        <!-- Sonuç Kartı -->
+        <div id="resultCard" class="p-6 rounded-xl text-white text-center shadow-lg transition-all bg-slate-800">
+            <h3 class="text-lg font-medium opacity-80 mb-1">Finansal Karşılaştırma Sonucu</h3>
+            <p id="resultText" class="text-2xl font-bold mb-2">Hesaplanıyor...</p>
+            <p id="detailText" class="text-sm opacity-90"></p>
+        </div>
+    </div>
+
+    <script>
+        // Article Concept: Objective comparison to prevent misleading "cheaper rent" traps
+        function calculate() {
+            const currentNewRent = parseFloat(document.getElementById('currentNewRent').value) || 0;
+            const currentMovingCost = parseFloat(document.getElementById('currentMovingCost').value) || 0;
+            const newRent = parseFloat(document.getElementById('newRent').value) || 0;
+            const newMovingCost = parseFloat(document.getElementById('newMovingCost').value) || 0;
+            const months = parseInt(document.getElementById('months').value) || 12;
+
+            // Total Cost = (Monthly Rent * Months) + Initial Moving/Setup Costs
+            const totalCurrentCost = (currentNewRent * months) + currentMovingCost;
+            const totalNewCost = (newRent * months) + newMovingCost;
+
+            const diff = Math.abs(totalCurrentCost - totalNewCost);
+            const card = document.getElementById('resultCard');
+            const resultText = document.getElementById('resultText');
+            const detailText = document.getElementById('detailText');
+
+            if (totalCurrentCost < totalNewCost) {
+                card.className = "p-6 rounded-xl text-white text-center shadow-lg bg-blue-600";
+                resultText.innerText = `Mevcut Evde Kalmak Daha Avantajlı!`;
+                detailText.innerText = `${months} aylık süreçte yeni ev taşınma masraflarıyla birlikte ${diff.toLocaleString('tr-TR')} TL daha pahalıya geliyor.`;
+            } else if (totalNewCost < totalCurrentCost) {
+                card.className = "p-6 rounded-xl text-white text-center shadow-lg bg-emerald-600";
+                resultText.innerText = `Yeni Eve Taşınmak Daha Avantajlı!`;
+                detailText.innerText = `Tüm masraflar dahil edildiğinde, ${months} ay sonunda ${diff.toLocaleString('tr-TR')} TL tasarruf ediyorsunuz.`;
+            } else {
+                card.className = "p-6 rounded-xl text-white text-center shadow-lg bg-slate-700";
+                resultText.innerText = `İki Seçenek De Maliyet Olarak Eşit.`;
+                detailText.innerText = `Toplam maliyetler aynı çıkıyor. Konum ve konfor tercihinize göre karar verebilirsiniz.`;
+            }
+        }
+
+        // Bind inputs to recalculate dynamically
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', calculate);
+        });
+
+        // Initial run
+        calculate();
+    </script>
+</body>
+</html>
